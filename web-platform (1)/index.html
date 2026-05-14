@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Melilla Inclusiva - Proyecto de Inserción Sociolaboral</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Font Awesome para iconos -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: '#00529b',    // Azul corporativo
+                        primaryDark: '#003e75',
+                        secondary: '#ffb612',  // Amarillo/Naranja de contraste
+                        secondaryDark: '#e5a310',
+                        accent: '#e60028',
+                        textDark: '#333333',
+                        bgLight: '#f4f6f9'
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        /* Base styles */
+        html {
+            font-size: 16px;
+            transition: font-size 0.3s ease;
+            scroll-behavior: smooth;
+        }
+
+        /* High Contrast Mode Styles */
+        body.high-contrast {
+            background-color: #000000 !important;
+            color: #ffffff !important;
+        }
+        
+        body.high-contrast header,
+        body.high-contrast footer,
+        body.high-contrast section,
+        body.high-contrast div {
+            background-color: #000000 !important;
+            color: #ffffff !important;
+            border-color: #ffffff !important;
+        }
+        
+        body.high-contrast a,
+        body.high-contrast h1,
+        body.high-contrast h2,
+        body.high-contrast h3,
+        body.high-contrast span {
+            color: #ffff00 !important; /* Yellow text for links/headings in high contrast */
+        }
+        
+        body.high-contrast button {
+            background-color: #ffff00 !important;
+            color: #000000 !important;
+            border: 2px solid #ffffff !important;
+        }
+
+        body.high-contrast img {
+            filter: grayscale(100%) contrast(120%);
+        }
+
+        /* Toast Animation */
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        .toast-enter {
+            animation: slideIn 0.3s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="font-sans text-gray-800 bg-bgLight min-h-screen flex flex-col">
+
+    <!-- Accessibility Toolbar -->
+    <div class="bg-gray-900 text-white text-sm py-2 px-4 border-b border-gray-700">
+        <div class="container mx-auto flex justify-between items-center">
+            <div class="flex items-center space-x-4 hidden md:flex">
+                <span class="opacity-80"><i class="fas fa-universal-access mr-2"></i>Herramientas de Accesibilidad</span>
+            </div>
+            <div class="flex items-center space-x-3 w-full md:w-auto justify-end">
+                <button onclick="decreaseFontSize()" class="p-1 hover:text-secondary transition-colors" aria-label="Reducir tamaño de texto" title="Reducir texto">
+                    <i class="fas fa-font text-sm"></i>-
+                </button>
+                <button onclick="resetFontSize()" class="p-1 hover:text-secondary transition-colors" aria-label="Tamaño de texto normal" title="Texto normal">
+                    <i class="fas fa-font"></i>
+                </button>
+                <button onclick="increaseFontSize()" class="p-1 hover:text-secondary transition-colors" aria-label="Aumentar tamaño de texto" title="Aumentar texto">
+                    <i class="fas fa-font text-lg"></i>+
+                </button>
+                <div class="w-px h-4 bg-gray-600 mx-2"></div>
+                <button onclick="toggleHighContrast()" class="p-1 hover:text-secondary transition-colors flex items-center" aria-label="Alternar alto contraste" title="Alto contraste">
+                    <i class="fas fa-adjust mr-1"></i> Contraste
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Header -->
+    <header class="bg-white shadow-md sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+            <!-- Logo -->
+            <a href="#" class="flex items-center gap-3">
+                <div class="w-12 h-12 bg-primary text-white rounded-lg flex items-center justify-center text-2xl font-bold">
+                    <i class="fas fa-hands-holding-circle"></i>
+                </div>
+                <div>
+                    <h1 class="text-2xl font-bold text-primary leading-none tracking-tight">Melilla Inclusiva</h1>
+                    <span class="text-xs text-gray-500 font-semibold uppercase tracking-wider">Proyecto de Inserción</span>
+                </div>
+            </a>
+
+            <!-- Desktop Nav -->
+            <nav class="hidden md:flex space-x-8 items-center font-medium">
+                <a href="#actividades" class="text-gray-700 hover:text-primary border-b-2 border-transparent hover:border-primary transition-all pb-1">Talleres</a>
+                <a href="#practicas" class="text-gray-700 hover:text-primary border-b-2 border-transparent hover:border-primary transition-all pb-1">Prácticas</a>
+                <a href="#empresas" class="text-gray-700 hover:text-primary border-b-2 border-transparent hover:border-primary transition-all pb-1">Empresas</a>
+                <a href="#recursos" class="text-gray-700 hover:text-primary border-b-2 border-transparent hover:border-primary transition-all pb-1">Recursos SEPE/IMEF</a>
+            </nav>
+
+            <!-- Action Buttons -->
+            <div class="hidden md:flex items-center space-x-3">
+                <button onclick="showToast('Abriendo formulario de inscripción al proyecto...')" class="px-5 py-2 text-primary border border-primary rounded-full hover:bg-primary hover:text-white transition-colors font-semibold">
+                    Inscríbete al Proyecto
+                </button>
+                <button onclick="showToast('Abriendo panel de usuario...')" class="px-5 py-2 bg-secondary text-gray-900 rounded-full hover:bg-secondaryDark transition-colors font-semibold shadow-sm flex items-center gap-2">
+                    <i class="fas fa-user-circle"></i> Mi Área
+                </button>
+            </div>
+
+            <!-- Mobile Menu Toggle -->
+            <button class="md:hidden text-gray-700 hover:text-primary text-2xl p-2" onclick="toggleMobileMenu()">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+        
+        <!-- Mobile Menu -->
+        <div id="mobileMenu" class="hidden md:hidden bg-white border-t border-gray-100 absolute w-full shadow-lg">
+            <div class="flex flex-col px-4 py-4 space-y-3">
+                <a href="#actividades" class="block py-2 text-gray-700 font-medium">Talleres</a>
+                <a href="#practicas" class="block py-2 text-gray-700 font-medium">Prácticas</a>
+                <a href="#empresas" class="block py-2 text-gray-700 font-medium">Empresas</a>
+                <a href="#recursos" class="block py-2 text-gray-700 font-medium">Recursos SEPE/IMEF</a>
+                <hr class="border-gray-200">
+                <button onclick="showToast('Abriendo formulario de inscripción...')" class="w-full py-2 text-primary border border-primary rounded-md font-semibold">Inscríbete al Proyecto</button>
+                <button onclick="showToast('Abriendo panel de acceso...')" class="w-full py-2 bg-secondary text-gray-900 rounded-md font-semibold">Mi Área</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-grow">
+        <!-- Hero Section -->
+        <section class="relative bg-primary text-white pt-20 pb-32">
+            <!-- Background pattern -->
+            <div class="absolute inset-0 opacity-10" style="background-image: radial-gradient(circle at 2px 2px, white 1px, transparent 0); background-size: 24px 24px;"></div>
+            
+            <div class="container mx-auto px-4 relative z-10 text-center">
+                <h2 class="text-4xl md:text-5xl lg:text-6xl font-bold mb-4">Tu talento en Melilla<br class="hidden md:block"/> no tiene límites.</h2>
+                <p class="text-lg md:text-xl text-blue-100 mb-10 max-w-2xl mx-auto">Únete a nuestro proyecto de inserción sociolaboral. Descubre tus fortalezas, aprende a buscar empleo y conecta con empresas locales.</p>
+            </div>
+        </section>
+
+        <!-- Search Box (Floating) -->
+        <div class="container mx-auto px-4 relative -mt-20 z-20 mb-16">
+            <div class="bg-white rounded-xl shadow-xl p-6 md:p-8 border border-gray-100">
+                <form onsubmit="handleSearch(event)" class="flex flex-col md:flex-row gap-4">
+                    <div class="flex-grow relative">
+                        <label for="keyword" class="sr-only">¿Qué buscas?</label>
+                        <i class="fas fa-search absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                        <input type="text" id="keyword" placeholder="Buscar talleres, recursos de empleo, ofertas..." class="w-full pl-12 pr-4 py-4 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent text-gray-700 text-lg">
+                    </div>
+                    
+                    <div class="w-full md:w-1/3 relative">
+                        <label for="location" class="sr-only">Ubicación</label>
+                        <i class="fas fa-map-marker-alt absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                        <select id="location" class="w-full pl-12 pr-4 py-4 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent text-gray-700 text-lg appearance-none">
+                            <option value="melilla">Melilla</option>
+                            <option value="nacional">Peninsula / Teletrabajo</option>
+                        </select>
+                        <i class="fas fa-chevron-down absolute right-4 top-1/2 transform -translate-y-1/2 text-gray-400 pointer-events-none"></i>
+                    </div>
+
+                    <button type="submit" class="w-full md:w-auto bg-primary hover:bg-primaryDark text-white px-8 py-4 rounded-lg font-bold text-lg transition-colors shadow-md">
+                        Buscar
+                    </button>
+                </form>
+                
+                <div class="mt-4 flex flex-wrap gap-2 text-sm">
+                    <span class="text-gray-500">Acceso rápido:</span>
+                    <a href="#" class="text-primary hover:underline font-medium">Hacer mi CV</a>
+                    <a href="#" class="text-primary hover:underline font-medium">Visitas a empresas</a>
+                    <a href="#" class="text-primary hover:underline font-medium">Autoempleo</a>
+                    <a href="#" class="text-primary hover:underline font-medium">Feria de Empleo</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Stats -->
+        <section class="py-12 bg-white mb-12">
+            <div class="container mx-auto px-4">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8 text-center divide-y md:divide-y-0 md:divide-x divide-gray-200">
+                    <div class="p-4">
+                        <div class="text-4xl font-bold text-primary mb-2">20</div>
+                        <div class="text-gray-600 font-medium">Talleres y actividades prácticas</div>
+                    </div>
+                    <div class="p-4">
+                        <div class="text-4xl font-bold text-secondary mb-2">4 sem.</div>
+                        <div class="text-gray-600 font-medium">De prácticas en empresas locales</div>
+                    </div>
+                    <div class="p-4">
+                        <div class="text-4xl font-bold text-accent mb-2">1</div>
+                        <div class="text-gray-600 font-medium">Gran Feria de Empleo Inclusivo</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Activities Section -->
+        <section id="actividades" class="py-12 bg-bgLight">
+            <div class="container mx-auto px-4">
+                <div class="flex justify-between items-end mb-8">
+                    <div>
+                        <h2 class="text-3xl font-bold text-gray-900 mb-2">Actividades Destacadas del Proyecto</h2>
+                        <p class="text-gray-600">Fórmate paso a paso para mejorar tu empleabilidad y seguridad personal.</p>
+                    </div>
+                    <a href="#" class="hidden md:flex text-primary font-semibold hover:underline items-center gap-2">
+                        Ver calendario completo <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Activity Card 1 -->
+                    <article class="bg-white rounded-xl shadow-sm border border-gray-200 hover:shadow-lg transition-shadow p-6 flex flex-col h-full relative overflow-hidden">
+                        <div class="absolute top-0 left-0 w-1 h-full bg-secondary"></div>
+                        <div class="flex justify-between items-start mb-4">
+                            <span class="bg-blue-50 text-primary text-xs font-bold px-3 py-1 rounded-full">Actividad 2</span>
+                            <span class="text-gray-400 text-sm"><i class="far fa-clock mr-1"></i> 2 sesiones</span>
+                        </div>
+                        <h3 class="text-xl font-bold text-gray-900 mb-2 line-clamp-2">Mi primer Currículum Vitae: paso a paso</h3>
+                        <div class="text-gray-600 text-sm mb-4 flex-grow space-y-2">
+                            <p>Aprende a elaborar un currículum adaptado a tu perfil y redacta cartas de presentación para ofertas reales (hostelería, limpieza, almacén).</p>
+                        </div>
+                        <div class="pt-4 border-t border-gray-100 flex justify-between items-center mt-auto">
+                            <span class="font-bold text-gray-900 text-sm"><i class="fas fa-laptop text-gray-500 mr-1"></i> Aula Informática</span>
+                            <button onclick="showToast('Mostrando detalles del taller de CV...')" class="text-primary hover:text-primaryDark font-semibold px-4 py-2 bg-blue-50 rounded-lg hover:bg-blue-100 transition-colors">
+                                Ver detalle
+                            </button>
+                        </div>
+                    </article>
+
+                    <!-- Activity Card 2 -->
+                    <article class="bg-white rounded-xl shadow-sm border border-gray-200 hover:shadow-lg transition-shadow p-6 flex flex-col h-full relative overflow-hidden">
+                        <div class="absolute top-0 left-0 w-1 h-full bg-primary"></div>
+                        <div class="flex justify-between items-start mb-4">
+                            <span class="bg-green-50 text-green-700 text-xs font-bold px-3 py-1 rounded-full">Actividad 3 & 8</span>
+                            <span class="text-gray-400 text-sm"><i class="far fa-clock mr-1"></i> Role-playing</span>
+                        </div>
+                        <h3 class="text-xl font-bold text-gray-900 mb-2 line-clamp-2">Simulacro de Entrevista y Comunicación Asertiva</h3>
+                        <div class="text-gray-600 text-sm mb-4 flex-grow space-y-2">
+                            <p>Pierde el miedo practicando entrevistas de trabajo simuladas. Aprende a comunicarte de forma asertiva en entornos laborales cotidianos.</p>
+                        </div>
+                        <div class="pt-4 border-t border-gray-100 flex justify-between items-center mt-auto">
+                            <span class="font-bold text-gray-900 text-sm"><i class="fas fa-users text-gray-500 mr-1"></i> Trabajo Grupal</span>
+                            <button onclick="showToast('Mostrando detalles del simulacro de entrevista...')" class="text-primary hover:text-primaryDark font-semibold px-4 py-2 bg-blue-50 rounded-lg hover:bg-blue-100 transition-colors">
+                                Ver detalle
+                            </button>
+                        </div>
+                    </article>
+
+                    <!-- Activity Card 3 -->
+                    <article class="bg-white rounded-xl shadow-sm border border-gray-200 hover:shadow-lg transition-shadow p-6 flex flex-col h-full relative overflow-hidden">
+                        <div class="absolute top-0 left-0 w-1 h-full bg-accent"></div>
+                        <div class="flex justify-between items-start mb-4">
+                            <span class="bg-orange-50 text-orange-700 text-xs font-bold px-3 py-1 rounded-full">Actividad 10 & 16</span>
+                            <span class="text-gray-400 text-sm"><i class="far fa-clock mr-1"></i> 90 mins</span>
+                        </div>
+                        <h3 class="text-xl font-bold text-gray-900 mb-2 line-clamp-2">Gestión Emocional, Estrés y Relajación</h3>
+                        <div class="text-gray-600 text-sm mb-4 flex-grow space-y-2">
+                            <p>Técnicas de mindfulness y regulación emocional. Crea tu propio "kit de emergencia" para manejar la ansiedad en el trabajo.</p>
+                        </div>
+                        <div class="pt-4 border-t border-gray-100 flex justify-between items-center mt-auto">
+                            <span class="font-bold text-gray-900 text-sm"><i class="fas fa-brain text-gray-500 mr-1"></i> Sala Relax</span>
+                            <button onclick="showToast('Mostrando detalles del taller emocional...')" class="text-primary hover:text-primaryDark font-semibold px-4 py-2 bg-blue-50 rounded-lg hover:bg-blue-100 transition-colors">
+                                Ver detalle
+                            </button>
+                        </div>
+                    </article>
+                </div>
+                
+                <div class="mt-8 text-center md:hidden">
+                    <a href="#" class="inline-block px-6 py-3 border-2 border-primary text-primary font-bold rounded-lg w-full">Ver todos los talleres</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Internships & Entrepreneurship -->
+        <section id="practicas" class="py-16 bg-white">
+            <div class="container mx-auto px-4">
+                <div class="flex justify-between items-end mb-8">
+                    <div>
+                        <h2 class="text-3xl font-bold text-gray-900 mb-2">Entorno Laboral Real</h2>
+                        <p class="text-gray-600">Pasa de la formación teórica a la experiencia práctica en el tejido empresarial de Melilla.</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Course 1: Prácticas -->
+                    <div class="flex flex-col sm:flex-row bg-gray-50 rounded-xl overflow-hidden border border-gray-200 hover:shadow-md transition-shadow">
+                        <div class="w-full sm:w-1/3 bg-blue-100 flex items-center justify-center p-6 text-primary">
+                            <i class="fas fa-store text-5xl"></i>
+                        </div>
+                        <div class="p-6 w-full sm:w-2/3 flex flex-col justify-between">
+                            <div>
+                                <span class="inline-block px-2 py-1 bg-purple-100 text-purple-700 text-xs font-bold rounded mb-2">Actividad 17</span>
+                                <h3 class="text-xl font-bold mb-2">Prácticas en Empresas de Melilla</h3>
+                                <p class="text-gray-600 text-sm mb-4">4 semanas (20 horas) de experiencia laboral real guiada. Sectores: Hostelería, Comercio, Limpieza y Servicios, con seguimiento semanal del integrador/a.</p>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="text-sm font-semibold text-gray-500"><i class="fas fa-map-marker-alt mr-1"></i> Sedes colaboradoras</span>
+                                <button onclick="showToast('Información sobre empresas colaboradoras...')" class="text-white bg-primary hover:bg-primaryDark px-4 py-2 rounded font-medium text-sm transition-colors">
+                                    Conocer más
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Course 2: Autoempleo -->
+                    <div class="flex flex-col sm:flex-row bg-gray-50 rounded-xl overflow-hidden border border-gray-200 hover:shadow-md transition-shadow">
+                        <div class="w-full sm:w-1/3 bg-green-100 flex items-center justify-center p-6 text-green-600">
+                            <i class="fas fa-lightbulb text-5xl"></i>
+                        </div>
+                        <div class="p-6 w-full sm:w-2/3 flex flex-col justify-between">
+                            <div>
+                                <span class="inline-block px-2 py-1 bg-blue-100 text-blue-700 text-xs font-bold rounded mb-2">Actividad 19</span>
+                                <h3 class="text-xl font-bold mb-2">Taller de Autoempleo</h3>
+                                <p class="text-gray-600 text-sm mb-4">¿Tienes una idea? Explora el emprendimiento social. Diseñaremos juntos un mini-canvas de negocio viable en Melilla y conocerás las ayudas disponibles.</p>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="text-sm font-semibold text-gray-500"><i class="fas fa-hands-helping mr-1"></i> Apoyo Desarrollo Local</span>
+                                <button onclick="showToast('Abriendo recursos de emprendimiento...')" class="text-white bg-primary hover:bg-primaryDark px-4 py-2 rounded font-medium text-sm transition-colors">
+                                    Emprender
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Info Callout for Companies -->
+        <section id="empresas" class="bg-secondary py-12">
+            <div class="container mx-auto px-4 flex flex-col md:flex-row items-center justify-between">
+                <div class="mb-6 md:mb-0 md:mr-8 text-center md:text-left">
+                    <h2 class="text-2xl md:text-3xl font-bold text-gray-900 mb-2">¿Empresa en Melilla? Súmate a la Inclusión</h2>
+                    <p class="text-gray-800 text-lg">Participa en nuestra próxima <strong>Feria de Empleo Inclusivo</strong> (Actividad 20) o acoge alumnos en prácticas. Descubre bonificaciones y el valor de la diversidad.</p>
+                </div>
+                <button onclick="showToast('Redirigiendo a formulario de empresas solidarias...')" class="bg-gray-900 text-white hover:bg-gray-800 px-8 py-4 rounded-lg font-bold text-lg whitespace-nowrap transition-colors shadow-lg">
+                    Colaborar como Empresa
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer id="recursos" class="bg-gray-900 text-gray-300 pt-16 pb-8 border-t-4 border-primary">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-12">
+                <!-- Column 1 -->
+                <div>
+                    <h3 class="text-white text-lg font-bold mb-4 flex items-center gap-2">
+                        <i class="fas fa-hands-holding-circle text-secondary"></i> Melilla Inclusiva
+                    </h3>
+                    <p class="text-sm mb-4">Proyecto formativo integral de inserción sociolaboral para personas con discapacidad intelectual, física o sensorial en la Ciudad Autónoma de Melilla.</p>
+                    <div class="flex space-x-4">
+                        <a href="#" class="w-8 h-8 rounded-full bg-gray-800 flex items-center justify-center hover:bg-primary transition-colors hover:text-white" aria-label="Twitter">
+                            <i class="fab fa-twitter"></i>
+                        </a>
+                        <a href="#" class="w-8 h-8 rounded-full bg-gray-800 flex items-center justify-center hover:bg-primary transition-colors hover:text-white" aria-label="Facebook">
+                            <i class="fab fa-facebook-f"></i>
+                        </a>
+                        <a href="#" class="w-8 h-8 rounded-full bg-gray-800 flex items-center justify-center hover:bg-primary transition-colors hover:text-white" aria-label="LinkedIn">
+                            <i class="fab fa-linkedin-in"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Column 2 -->
+                <div>
+                    <h4 class="text-white font-bold mb-4">Participantes</h4>
+                    <ul class="space-y-2 text-sm">
+                        <li><a href="#" class="hover:text-secondary transition-colors">Calendario de Talleres</a></li>
+                        <li><a href="#" class="hover:text-secondary transition-colors">Directorio SEPE e IMEF</a></li>
+                        <li><a href="#" class="hover:text-secondary transition-colors">Derechos Laborales (PRL)</a></li>
+                        <li><a href="#" class="hover:text-secondary transition-colors">Materiales de Orientación</a></li>
+                        <li><a href="#" class="hover:text-secondary transition-colors">Portafolio Personal</a></li>
+                    </ul>
+                </div>
+
+                <!-- Column 3 -->
+                <div>
+                    <h4 class="text-white font-bold mb-4">Empresas Colaboradoras</h4>
+                    <ul class="space-y-2 text-sm">
+                        <li><a href="#" class="hover:text-secondary transition-colors">Ofrecer Prácticas</a></li>
+                        <li><a href="#" class="hover:text-secondary transition-colors">Jornada de Sensibilización</a></li>
+                        <li><a href="#" class="hover:text-secondary transition-colors">Bonificaciones de Contratación</a></li>
+                        <li><a href="#" class="hover:text-secondary transition-colors">Feria de Empleo Inclusivo</a></li>
+                    </ul>
+                </div>
+
+                <!-- Column 4 -->
+                <div>
+                    <h4 class="text-white font-bold mb-4">Contacto Integradores</h4>
+                    <ul class="space-y-3 text-sm">
+                        <li class="flex items-start">
+                            <i class="fas fa-map-marker-alt mt-1 mr-3 text-gray-500"></i>
+                            <span>Centro de Referencia Formativa<br/>Ciudad Autónoma de Melilla</span>
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fas fa-phone mr-3 text-gray-500"></i>
+                            <span>952 00 00 00 (Atención al alumno)</span>
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fas fa-envelope mr-3 text-gray-500"></i>
+                            <a href="mailto:hola@melillainclusiva.es" class="hover:text-secondary">hola@melillainclusiva.es</a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Bottom Footer: Logos & Legal -->
+            <div class="border-t border-gray-800 pt-8 mt-8 flex flex-col md:flex-row justify-between items-center">
+                <!-- Logos (Simulated with text/CSS for self-containment) -->
+                <div class="flex flex-wrap items-center gap-6 mb-6 md:mb-0">
+                    <div class="text-center">
+                        <div class="text-xs text-gray-500 uppercase tracking-wide">Apoyo Local</div>
+                        <div class="font-bold text-white">Ciudad Autónoma de Melilla</div>
+                    </div>
+                    <div class="w-px h-8 bg-gray-800"></div>
+                    <div class="font-bold text-white text-lg tracking-tight">IMEF Melilla</div>
+                    <div class="w-px h-8 bg-gray-800"></div>
+                    <div class="font-bold text-white text-lg tracking-tight">Fundación ONCE</div>
+                </div>
+
+                <div class="text-sm text-gray-500 text-center md:text-right">
+                    <div class="mb-2 space-x-3">
+                        <a href="#" class="hover:text-white">Aviso Legal</a> | 
+                        <a href="#" class="hover:text-white">Privacidad</a> | 
+                        <a href="#" class="hover:text-white">Lectura Fácil</a> | 
+                        <a href="#" class="hover:text-white">Accesibilidad</a>
+                    </div>
+                    <p>&copy; 2026 Proyecto Inserción Melilla. Todos los derechos reservados.</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-4 right-4 z-[100] flex flex-col gap-2"></div>
+
+    <script>
+        // -- Mobile Menu Logic --
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobileMenu');
+            menu.classList.toggle('hidden');
+        }
+
+        // -- Search Form Logic --
+        function handleSearch(event) {
+            event.preventDefault();
+            const keyword = document.getElementById('keyword').value;
+            const location = document.getElementById('location').value;
+            
+            let message = 'Buscando recursos...';
+            if (keyword || location) {
+                const locText = location === 'melilla' ? 'en Melilla' : 'a nivel Nacional';
+                message = `Buscando "${keyword || 'actividades'}" ${locText}`;
+            }
+            
+            showToast(message);
+        }
+
+        // -- Accessibility Features --
+        
+        // 1. High Contrast Toggle
+        function toggleHighContrast() {
+            document.body.classList.toggle('high-contrast');
+            const isHighContrast = document.body.classList.contains('high-contrast');
+            
+            if(isHighContrast) {
+                showToast('Modo de alto contraste activado');
+            } else {
+                showToast('Modo de contraste normal restaurado');
+            }
+        }
+
+        // 2. Font Size Adjustment
+        let currentFontSize = 16;
+        const rootHtml = document.documentElement;
+
+        function increaseFontSize() {
+            if (currentFontSize < 24) {
+                currentFontSize += 2;
+                rootHtml.style.fontSize = currentFontSize + 'px';
+                showToast(`Tamaño de texto aumentado (${currentFontSize}px)`);
+            }
+        }
+
+        function decreaseFontSize() {
+            if (currentFontSize > 12) {
+                currentFontSize -= 2;
+                rootHtml.style.fontSize = currentFontSize + 'px';
+                showToast(`Tamaño de texto reducido (${currentFontSize}px)`);
+            }
+        }
+
+        function resetFontSize() {
+            currentFontSize = 16;
+            rootHtml.style.fontSize = currentFontSize + 'px';
+            showToast('Tamaño de texto restaurado al valor por defecto');
+        }
+
+        // -- Toast Notification System (Replacing alerts) --
+        function showToast(message) {
+            const container = document.getElementById('toast-container');
+            
+            const toast = document.createElement('div');
+            toast.className = 'bg-gray-800 text-white px-6 py-3 rounded-lg shadow-lg flex items-center gap-3 toast-enter border-l-4 border-secondary';
+            
+            toast.innerHTML = `
+                <i class="fas fa-info-circle text-secondary"></i>
+                <span class="font-medium">${message}</span>
+                <button class="ml-4 text-gray-400 hover:text-white" onclick="this.parentElement.remove()">
+                    <i class="fas fa-times"></i>
+                </button>
+            `;
+            
+            container.appendChild(toast);
+            
+            // Remove after 3 seconds
+            setTimeout(() => {
+                if(toast.parentElement) {
+                    toast.style.opacity = '0';
+                    toast.style.transform = 'translateX(100%)';
+                    toast.style.transition = 'all 0.3s ease';
+                    setTimeout(() => toast.remove(), 300);
+                }
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
